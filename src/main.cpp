@@ -8,10 +8,10 @@
 // ====================================================================
 // PHYSICAL HARDWARE WIRING & PIN ASSIGNMENTS
 // ====================================================================
-const int LED_PIN = 2;       // Actuator: Built-in LED for Downlink
+const int LED_PIN = 2;       // Built-in LED for Downlink
 const int SENSOR_PIN = 34;   // LM35 VOUT connected to ADC1 
 
-// ALIGNMENT FIX: Physical LM35 Power Routing
+// Physical LM35 Power Routing
 // LM35 VCC (Pin 1)  -> ESP32 VIN or 5V (4.0V minimum required, do not use 3.3V)
 // LM35 VOUT (Pin 2) -> ESP32 GPIO 34 
 // LM35 GND (Pin 3)  -> ESP32 GND
@@ -46,7 +46,7 @@ void setup() {
 void loop() {
     unsigned long currentMillis = millis();
 
-    // 1. Enterprise Wi-Fi Reconnection Guard
+    // 1. Wi-Fi Reconnection Guard
     if (WiFi.status() != WL_CONNECTED) {
         if (currentMillis - previousMillis >= interval) {
             previousMillis = currentMillis;
@@ -74,14 +74,11 @@ void loop() {
         float millivolts = (smoothed_raw / 4095.0f) * 3300.0f;
         float tempC = millivolts / 10.0f;
         
-        Serial.printf("LM35 Temp: %.2f C\n", tempC); // Rubric Requirement: Print temp
-
-        // ====================================================================
+        Serial.printf("LM35 Temp: %.2f C\n", tempC); 
       
         WiFiClientSecure secureClient;
-        secureClient.setInsecure(); // Bypass SSL certificate validation for lab testing
+        secureClient.setInsecure(); 
 
-        // ====================================================================
         // 2. DOWNLINK: HTTP GET LOGIC (/api/light)
       
         HTTPClient httpGet;
@@ -90,7 +87,7 @@ void loop() {
         
         int getResponseCode = httpGet.GET();
         
-        // Rubric Requirement: Print HTTP response codes to serial monitor
+        
         Serial.printf("Downlink Sync Status: %d\n", getResponseCode);
         
         // Validate successful HTTP communication
@@ -150,7 +147,7 @@ void loop() {
         if (putResponseCode == 200 || putResponseCode == 204) {
             Serial.println("Dashboard successfully updated.");
         } else if (putResponseCode < 0) {
-            // FIX: Translate negative internal ESP32 network codes into human-readable strings
+            
             Serial.printf("Uplink Error: HTTP PUT failed. Code: %d - %s\n",
                            putResponseCode, httpPut.errorToString(putResponseCode).c_str());
         } else {
